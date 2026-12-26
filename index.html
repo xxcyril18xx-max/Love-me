@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A flower to remember for Kaye</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Fira+Code:wght@300;400;500&family=Inter:wght@300;400;500&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 38%, #1d0914 0%, #0d040a 52%, #050205 100%);
+      color: #ffd6e7;
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+    }
+
+    canvas#roseCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Soft vignette glow */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background:
+        radial-gradient(circle at 50% 40%, rgba(255, 85, 160, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.72) 100%);
+    }
+
+    /* Dedication positioned cleanly under the flower */
+    .dedication {
+      position: fixed;
+      left: 50%;
+      bottom: 132px;
+      transform: translateX(-50%);
+      z-index: 5;
+      text-align: center;
+      pointer-events: none;
+      width: min(92vw, 720px);
+      animation: fadeRise 2.4s ease-out both;
+    }
+
+    .dedication h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(1.35rem, 3.2vw, 2.25rem);
+      letter-spacing: 0.05em;
+      color: #ff8cc6;
+      text-shadow:
+        0 0 10px rgba(255, 105, 180, 0.85),
+        0 0 24px rgba(255, 65, 155, 0.55),
+        0 0 42px rgba(255, 40, 140, 0.35);
+    }
+
+    @keyframes fadeRise {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 14px);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+
+    /* Bottom scrolling code preview panel */
+    .code-panel {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      width: min(94vw, 820px);
+      height: 102px;
+      background: rgba(12, 4, 10, 0.76);
+      border: 1px solid rgba(255, 120, 185, 0.25);
+      border-radius: 10px;
+      box-shadow: 0 0 28px rgba(255, 64, 145, 0.14), inset 0 0 16px rgba(255, 90, 160, 0.06);
+      backdrop-filter: blur(8px);
+      overflow: hidden;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .code-header {
+      height: 22px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 120, 185, 0.16);
+      background: rgba(255, 90, 160, 0.06);
+      font-family: 'Fira Code', monospace;
+      font-size: 10px;
+      color: rgba(255, 175, 214, 0.8);
+      letter-spacing: 0.04em;
+    }
+
+    .dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      opacity: 0.85;
+    }
+    .dot.r { background: #ff5f87; }
+    .dot.y { background: #ffb86c; }
+    .dot.g { background: #ff85c0; }
+
+    .code-scroll-wrap {
+      height: 80px;
+      overflow: hidden;
+      padding: 6px 12px;
+      position: relative;
+    }
+
+    .code-scroll {
+      font-family: 'Fira Code', monospace;
+      font-size: 10.5px;
+      line-height: 1.48;
+      color: rgba(255, 185, 220, 0.72);
+      white-space: pre;
+      animation: scrollCode 24s linear infinite;
+    }
+
+    .code-scroll .kw { color: #ff6fb5; }
+    .code-scroll .fn { color: #ffb3d9; }
+    .code-scroll .st { color: #ffd1e8; }
+    .code-scroll .cm { color: rgba(255, 140, 195, 0.45); }
+
+    @keyframes scrollCode {
+      0% { transform: translateY(0%); }
+      100% { transform: translateY(-50%); }
+    }
+
+    /* Floating music player */
+    .music-bar {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(22, 7, 16, 0.82);
+      border: 1px solid rgba(255, 120, 185, 0.35);
+      box-shadow: 0 4px 24px rgba(255, 50, 140, 0.22);
+      backdrop-filter: blur(10px);
+    }
+
+    .play-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #ff7eb9, #ff3e96);
+      color: #1a0611;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      box-shadow: 0 0 12px rgba(255, 90, 165, 0.5);
+    }
+
+    .play-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .track-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .track-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: #ff9ed0;
+      letter-spacing: 0.04em;
+    }
+
+    .track-sub {
+      font-size: 9.5px;
+      color: rgba(255, 195, 225, 0.7);
+    }
+
+    .mode-btn {
+      border: 1px solid rgba(255, 130, 195, 0.38);
+      background: rgba(255, 90, 165, 0.12);
+      color: #ffadd6;
+      font-size: 9.5px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .mode-btn:hover {
+      background: rgba(255, 90, 165, 0.26);
+    }
+
+    #yt-container {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+      bottom: 0;
+      right: 0;
+    }
+
+    .autoplay-hint {
+      position: fixed;
+      top: 62px;
+      right: 16px;
+      z-index: 9;
+      font-size: 10px;
+      color: rgba(255, 185, 220, 0.72);
+      background: rgba(18, 5, 13, 0.72);
+      border: 1px solid rgba(255, 120, 185, 0.2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      transition: opacity 0.5s ease;
+      pointer-events: none;
+    }
+    .autoplay-hint.hidden {
+      opacity: 0;
+    }
+
+    @media (max-width: 600px) {
+      .dedication { bottom: 122px; }
+      .code-panel { height: 92px; }
+      .music-bar { top: 10px; right: 10px; padding: 6px 10px; }
+      .autoplay-hint { top: 54px; right: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="roseCanvas"></canvas>
+  <div class="vignette"></div>
+
+  <!-- Dedication below the flower -->
+  <div class="dedication">
+    <h1>A flower to remember for Kaye</h1>
+  </div>
+
+  <!-- Scrolling code preview panel -->
+  <div class="code-panel">
+    <div class="code-header">
+      <div class="dots">
+        <span class="dot r"></span>
+        <span class="dot y"></span>
+        <span class="dot g"></span>
+      </div>
+      <span>rose_for_kaye.js — 5,800+ love word particles</span>
+      <span>UTF-8</span>
+    </div>
+    <div class="code-scroll-wrap">
+      <div class="code-scroll" id="codeScroll"></div>
+    </div>
+  </div>
+
+  <!-- Floating music player -->
+  <div class="music-bar">
+    <button class="play-btn" id="playToggle" title="Play / Pause">&#9654;</button>
+    <div class="track-info">
+      <span class="track-title">LOVE ME — JMSN</span>
+      <span class="track-sub" id="audioStatus">Ready (MP3)</span>
+    </div>
+    <button class="mode-btn" id="modeToggle" title="Switch between local MP3 and YouTube">MP3 / YT</button>
+  </div>
+  <div class="autoplay-hint" id="autoplayHint">Tap anywhere to start music</div>
+
+  <!-- Local MP3 audio (place love-me-jmsn.mp3 next to index.html on GitHub Pages) -->
+  <audio id="localAudio" src="love-me-jmsn.mp3" loop preload="auto"></audio>
+
+  <!-- Hidden YouTube player container for fallback -->
+  <div id="yt-container"><div id="ytPlayer"></div></div>
+
+  <script>
+    /* ---------- Scrolling code panel content ---------- */
+    const codeSnippet = `
+<span class="cm">// Procedural 3D Blooming Rose composed of 5,800+ tiny love words</span>
+<span class="kw">const</span> dedication = <span class="st">"A flower to remember for Kaye"</span>;
+<span class="kw">const</span> loveWords = [<span class="st">"love"</span>, <span class="st">"kaye"</span>, <span class="st">"always"</span>, <span class="st">"forever"</span>, <span class="st">"adore"</span>, <span class="st">"yours"</span>, <span class="st">"cherish"</span>, <span class="st">"heart"</span>];
+<span class="kw">const</span> GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+
+<span class="kw">function</span> <span class="fn">buildRosePetals</span>(count = 4600) {
+  <span class="kw">for</span> (<span class="kw">let</span> i = 0; i < count; i++) {
+    <span class="kw">const</span> t = i / count;
+    <span class="kw">const</span> theta = i * GOLDEN_ANGLE;
+    <span class="kw">const</span> radius = Math.pow(t, 0.58) * 1.05;
+    <span class="kw">const</span> curl = Math.sin(t * Math.PI * 5.5) * 0.14;
+    particles.push({ x, y, z, word: pick(loveWords), layer: <span class="st">"petal"</span> });
+  }
+}
+
+<span class="kw">function</span> <span class="fn">bloomFrame</span>(time) {
+  <span class="kw">const</span> open = easeOutCubic(Math.min(1, time / 4.2));
+  rotateY(time * 0.24);
+  renderGlowWords(particles, open);
+  requestAnimationFrame(bloomFrame);
+}
+<span class="cm">// Soundtrack: "LOVE ME" by JMSN — autoplay with first-gesture fallback</span>
+`;
+    document.getElementById('codeScroll').innerHTML = codeSnippet + codeSnippet;
+
+    /* ---------- 3D Procedural Blooming Rose (5,800+ tiny love words) ---------- */
+    const canvas = document.getElementById('roseCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let W = canvas.width = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+    window.addEventListener('resize', () => {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    });
+
+    const LOVE_WORDS = [
+      'love', 'kaye', 'always', 'forever', 'heart', 'yours', 'adore', 'cherish',
+      'sweet', 'devotion', 'beloved', 'darling', 'tender', 'grace', 'bloom',
+      'warmth', 'kiss', 'dream', 'soul', 'glow', 'pure', 'magic', 'honey',
+      'hold', 'dear', 'true', 'wish', 'muse', 'soft', 'mine', 'rosy', 'xoxo'
+    ];
+
+    const pickWord = (i) => LOVE_WORDS[(i * 7 + (i % 5) * 3) % LOVE_WORDS.length];
+
+    const particles = [];
+    const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+
+    // 1. Rose Petals (~4,400 ultra-dense tiny words)
+    const PETAL_COUNT = 4400;
+    for (let i = 0; i < PETAL_COUNT; i++) {
+      const t = i / PETAL_COUNT; // 0 = center bud, 1 = outer petals
+      const theta = i * GOLDEN_ANGLE;
+      const petalWave = Math.sin(theta * 5 + t * 9) * 0.08 * (0.35 + t * 0.85);
+      const rBase = Math.pow(t, 0.57) * 1.12 + petalWave;
+
+      // Vertical cup shape curving upward at the rim
+      const yCup = -0.32 * Math.pow(1 - t, 1.35) + Math.pow(t, 1.7) * 0.36;
+      const ruffle = Math.sin(theta * 5) * Math.pow(t, 1.6) * 0.14;
+
+      const closedX = Math.cos(theta) * rBase * 0.28;
+      const closedZ = Math.sin(theta) * rBase * 0.28;
+      const closedY = 0.28 - t * 0.34;
+
+      const openX = Math.cos(theta) * rBase;
+      const openZ = Math.sin(theta) * rBase;
+      const openY = yCup + ruffle;
+
+      // Deep crimson inner bud -> vibrant rose -> luminous soft pink outer edges
+      const hue = 330 + (1 - t) * 14 + Math.sin(theta * 3) * 5;
+      const sat = 88 + (1 - t) * 10;
+      const light = 46 + t * 34;
+
+      particles.push({
+        type: 'petal',
+        cx: closedX, cy: closedY, cz: closedZ,
+        ox: openX, oy: openY, oz: openZ,
+        word: pickWord(i),
+        hue, sat, light,
+        size: 4.5 + (i % 5) * 0.72,
+        t,
+        alpha: 0.72 + (i % 7) * 0.04
+      });
+    }
+
+    // 2. Curved Stem (~620 dense tiny words)
+    const STEM_COUNT = 620;
+    for (let i = 0; i < STEM_COUNT; i++) {
+      const s = i / STEM_COUNT; // 0 = base of bloom, 1 = bottom of stem
+      const angle = (i * 2.39996);
+      const radius = 0.042 * (1 - s * 0.18);
+      const swayX = Math.sin(s * Math.PI * 1.15) * 0.14;
+      const x = swayX + Math.cos(angle) * radius;
+      const z = Math.sin(angle) * radius;
+      const y = -0.18 - s * 1.48;
+
+      particles.push({
+        type: 'stem',
+        cx: x, cy: y, cz: z,
+        ox: x, oy: y, oz: z,
+        word: pickWord(i + 11),
+        hue: 142 + (i % 4) * 5,
+        sat: 58,
+        light: 42 + (i % 5) * 5,
+        size: 4.4 + (i % 4) * 0.55,
+        t: s,
+        alpha: 0.78
+      });
+    }
+
+    // 3. Two Rose Leaves (~680 tiny words)
+    function addLeaf(attachS, side, tiltZ, scale) {
+      const LEAF_COUNT = 340;
+      const baseSwayX = Math.sin(attachS * Math.PI * 1.15) * 0.14;
+      const baseY = -0.18 - attachS * 1.48;
+
+      for (let i = 0; i < LEAF_COUNT; i++) {
+        const u = Math.random(); // length along leaf
+        const v = (Math.random() - 0.5) * 2; // width across leaf
+        const widthProfile = Math.sin(Math.pow(u, 0.78) * Math.PI);
+        const lx = side * u * 0.78 * scale;
+        const lz = v * widthProfile * 0.24 * scale;
+        const ly = Math.sin(u * Math.PI) * 0.08 * scale - Math.abs(v) * 0.03 + u * tiltZ;
+
+        particles.push({
+          type: 'leaf',
+          cx: baseSwayX + lx * 0.45,
+          cy: baseY + ly,
+          cz: lz * 0.45,
+          ox: baseSwayX + lx,
+          oy: baseY + ly,
+          oz: lz,
+          word: pickWord(i + (side > 0 ? 3 : 9)),
+          hue: 138 + u * 22,
+          sat: 62,
+          light: 44 + u * 18,
+          size: 4.3 + (i % 4) * 0.55,
+          t: u,
+          alpha: 0.78
+        });
+      }
+    }
+    addLeaf(0.42, 1, 0.12, 1.0);
+    addLeaf(0.62, -1, 0.10, 0.92);
+
+    // 4. Floating love-word pollen (~180 ambient particles)
+    const AMBIENT_COUNT = 180;
+    const ambient = [];
+    for (let i = 0; i < AMBIENT_COUNT; i++) {
+      ambient.push({
+        x: (Math.random() - 0.5) * 3.4,
+        y: (Math.random() - 0.5) * 2.8 - 0.2,
+        z: (Math.random() - 0.5) * 2.6,
+        speedY: 0.002 + Math.random() * 0.004,
+        drift: Math.random() * Math.PI * 2,
+        word: pickWord(i + 5),
+        size: 5.5 + Math.random() * 2.8,
+        alpha: 0.18 + Math.random() * 0.35
+      });
+    }
+
+    function easeOutCubic(x) {
+      return 1 - Math.pow(1 - x, 3);
+    }
+
+    let startTime = performance.now();
+
+    function render(now) {
+      const elapsed = (now - startTime) * 0.001;
+      const bloom = easeOutCubic(Math.min(1, elapsed / 4.2));
+      const rotY = elapsed * 0.22;
+      const cosY = Math.cos(rotY);
+      const sinY = Math.sin(rotY);
+      const tiltX = -0.26 + Math.sin(elapsed * 0.45) * 0.04;
+      const cosX = Math.cos(tiltX);
+      const sinX = Math.sin(tiltX);
+
+      ctx.clearRect(0, 0, W, H);
+
+      const scale = Math.min(W, H) * 0.31;
+      const centerX = W * 0.5;
+      // Lifted slightly so the dedication text sits cleanly beneath the stem/bloom
+      const centerY = H * 0.38;
+      const fov = 3.8;
+
+      const drawList = [];
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const px = p.cx + (p.ox - p.cx) * bloom;
+        const py = p.cy + (p.oy - p.cy) * bloom;
+        const pz = p.cz + (p.oz - p.cz) * bloom;
+
+        // Rotate Y then X
+        const rx = px * cosY - pz * sinY;
+        const rz1 = px * sinY + pz * cosY;
+        const ry = py * cosX - rz1 * sinX;
+        const rz = py * sinX + rz1 * cosX;
+
+        const depth = fov / (fov + rz + 1.6);
+        const sx = centerX + rx * scale * depth;
+        const sy = centerY - ry * scale * depth;
+
+        drawList.push({
+          sx, sy, rz, depth,
+          word: p.word,
+          size: p.size * depth,
+          color: `hsla(${p.hue}, ${p.sat}%, ${p.light}%, ${p.alpha * Math.min(1, depth * 0.95)})`
+        });
+      }
+
+      // Add floating pollen
+      for (let i = 0; i < ambient.length; i++) {
+        const a = ambient[i];
+        a.y += a.speedY;
+        if (a.y > 1.55) a.y = -1.65;
+        const ax = a.x + Math.sin(elapsed * 0.8 + a.drift) * 0.08;
+        const az = a.z;
+        const rx = ax * cosY - az * sinY;
+        const rz1 = ax * sinY + az * cosY;
+        const ry = a.y * cosX - rz1 * sinX;
+        const rz = a.y * sinX + rz1 * cosX;
+        const depth = fov / (fov + rz + 1.8);
+        const sx = centerX + rx * scale * depth;
+        const sy = centerY - ry * scale * depth;
+
+        drawList.push({
+          sx, sy, rz, depth,
+          word: a.word,
+          size: a.size * depth,
+          color: `hsla(332, 92%, 82%, ${a.alpha * Math.min(1, depth)})`
+        });
+      }
+
+      // Back-to-front depth sort
+      drawList.sort((a, b) => b.rz - a.rz);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (let i = 0; i < drawList.length; i++) {
+        const d = drawList[i];
+        if (d.size < 2.2) continue;
+        ctx.font = `400 ${d.size.toFixed(1)}px "Fira Code", monospace`;
+        ctx.fillStyle = d.color;
+        ctx.fillText(d.word, d.sx, d.sy);
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+
+    /* ---------- Audio Player: LOVE ME by JMSN (Local MP3 + YouTube Fallback) ---------- */
+    const localAudio = document.getElementById('localAudio');
+    const playToggle = document.getElementById('playToggle');
+    const modeToggle = document.getElementById('modeToggle');
+    const audioStatus = document.getElementById('audioStatus');
+    const autoplayHint = document.getElementById('autoplayHint');
+
+    let mode = 'mp3'; // 'mp3' or 'yt'
+    let isPlaying = false;
+    let ytPlayer = null;
+    let ytReady = false;
+    const YT_VIDEO_ID = 'r6D1G13H0pY'; // Replace if you prefer another upload of LOVE ME by JMSN
+
+    function updateUI() {
+      playToggle.innerHTML = isPlaying ? '&#10074;&#10074;' : '&#9654;';
+      audioStatus.textContent = (isPlaying ? 'Playing' : 'Paused') + ' (' + mode.toUpperCase() + ')';
+      if (isPlaying) autoplayHint.classList.add('hidden');
+    }
+
+    function playCurrent() {
+      if (mode === 'mp3') {
+        if (ytReady && ytPlayer) ytPlayer.pauseVideo();
+        localAudio.play().then(() => {
+          isPlaying = true;
+          updateUI();
+        }).catch(() => {
+          isPlaying = false;
+          audioStatus.textContent = 'Tap to play (MP3)';
+        });
+      } else {
+        localAudio.pause();
+        if (ytReady && ytPlayer) {
+          ytPlayer.playVideo();
+          isPlaying = true;
+          updateUI();
+        } else {
+          audioStatus.textContent = 'Loading YT...';
+          loadYouTubeAPI();
+        }
+      }
+    }
+
+    function pauseCurrent() {
+      if (mode === 'mp3') {
+        localAudio.pause();
+      } else if (ytReady && ytPlayer) {
+        ytPlayer.pauseVideo();
+      }
+      isPlaying = false;
+      updateUI();
+    }
+
+    playToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isPlaying) pauseCurrent();
+      else playCurrent();
+    });
+
+    modeToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      pauseCurrent();
+      mode = (mode === 'mp3') ? 'yt' : 'mp3';
+      playCurrent();
+    });
+
+    function loadYouTubeAPI() {
+      if (document.getElementById('yt-api-script')) return;
+      const tag = document.createElement('script');
+      tag.id = 'yt-api-script';
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player('ytPlayer', {
+        height: '1',
+        width: '1',
+        videoId: YT_VIDEO_ID,
+        playerVars: { autoplay: 1, loop: 1, playlist: YT_VIDEO_ID },
+        events: {
+          onReady: () => {
+            ytReady = true;
+            if (mode === 'yt') {
+              ytPlayer.playVideo();
+              isPlaying = true;
+              updateUI();
+            }
+          }
+        }
+      });
+    };
+
+    // Attempt autoplay immediately, and fall back to first user interaction
+    window.addEventListener('load', () => {
+      playCurrent();
+    });
+
+    const unlockAudio = () => {
+      if (!isPlaying) playCurrent();
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
+    };
+    window.addEventListener('pointerdown', unlockAudio, { once: true });
+    window.addEventListener('keydown', unlockAudio, { once: true });
+  </script>
+</body>
+</html>
